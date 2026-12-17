@@ -1,7 +1,8 @@
 # Bhutan Travel Mentors
 
-This folder contains the homepage snapshot recovered from the provided saved HTML file.
+Static website for https://bhutantravelmentors.com, set up to be hosted on **Hostinger** (moved off Netlify).
 
-The download contains only the homepage. Other site pages, blog guides, sitemap files, and image assets are not included. Some page links and images may therefore be unavailable until the complete site files are added.
-
-The enquiry forms use Netlify form handling and require the site to be deployed with compatible Netlify configuration.
+- Every page, image, `sitemap.xml`, `robots.txt` and `llms.txt` is in this folder: upload the contents to Hostinger's `public_html`.
+- `.htaccess` forces HTTPS and serves clean URLs (`/blog/some-post` → `blog/some-post.html`), as Netlify did.
+- `form-handler.php` takes the Quote, Live Chat and Guest Review forms and emails them (PHP `mail()`).
+  Change `$TO_EMAIL` at the top of that file to change where enquiries go.

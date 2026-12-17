@@ -587,7 +587,7 @@ tailwind.config = {
         <button type="button" data-faq="guides" class="chat-faq-btn bg-white hover:bg-amber-50 border border-slate-200 text-navy font-semibold px-2.5 py-1.5 rounded-full">Guide Languages</button>
       </div>
       <div id="chat-messages" class="space-y-2"></div>
-      <form id="chatbot-form" name="bhutan-chat-enquiry" method="POST" data-netlify="true" netlify-honeypot="bot-field" class="bg-white border border-slate-200 rounded-xl p-3 space-y-2">
+      <form id="chatbot-form" name="bhutan-chat-enquiry" method="POST" class="bg-white border border-slate-200 rounded-xl p-3 space-y-2">
         <input type="hidden" name="form-name" value="bhutan-chat-enquiry">
         <p class="hidden"><input name="bot-field"></p>
         <div class="font-bold text-navy text-xs">Start New Conversation</div>
@@ -640,7 +640,7 @@ tailwind.config = {
       <button type="button" id="close-quote-modal" class="text-slate-300 hover:text-white text-xl font-bold px-2">✕</button>
     </div>
     <div class="p-6">
-      <form id="quote-form" name="bhutan-quote-enquiry" method="POST" data-netlify="true" netlify-honeypot="bot-field" class="space-y-3 text-sm">
+      <form id="quote-form" name="bhutan-quote-enquiry" method="POST" class="space-y-3 text-sm">
         <input type="hidden" name="form-name" value="bhutan-quote-enquiry">
         <p class="hidden"><input name="bot-field"></p>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -697,9 +697,9 @@ tailwind.config = {
 
 <script>
 (function() {
-  function postNetlify(formEl) {
+  function postForm(formEl) {
     if (!/^https?:$/.test(window.location.protocol)) return Promise.resolve(null);
-    return fetch(window.location.pathname || '/', {
+    return fetch('/form-handler.php', {
       method: 'POST',
       headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
       body: new URLSearchParams(new FormData(formEl)).toString()
@@ -844,7 +844,7 @@ tailwind.config = {
   document.getElementById('quote-form').addEventListener('submit', function(e) {
     e.preventDefault();
     var fd = new FormData(this);
-    postNetlify(this);
+    postForm(this);
     var msg = 'Hi Bhutan Travel Mentors! Quote Request:\nName: ' + fd.get('full_name') + '\nEmail: ' + fd.get('email') + '\nPhone: ' + fd.get('phone') + '\nDates: ' + (fd.get('travel_month') || 'Flexible') + '\nHotels: ' + fd.get('hotel_category') + '\nPackage: ' + fd.get('package_interest') + '\nNotes: ' + (fd.get('message') || '-');
     document.getElementById('quote-wa-handoff').href = waLink(msg);
     this.classList.add('hidden');
@@ -855,7 +855,7 @@ tailwind.config = {
   document.getElementById('chatbot-form').addEventListener('submit', function(e) {
     e.preventDefault();
     var fd = new FormData(this);
-    postNetlify(this);
+    postForm(this);
     var msg = 'Hi Bhutan Travel Mentors! Chat Inquiry:\nName: ' + fd.get('visitor_name') + '\nEmail: ' + fd.get('visitor_email') + '\nPhone: ' + (fd.get('visitor_phone') || 'N/A') + '\nQuestion: ' + fd.get('visitor_question');
     document.getElementById('chatbot-wa-handoff').href = waLink(msg);
     this.classList.add('hidden');
