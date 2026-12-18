@@ -1,0 +1,47 @@
+name: Deploy to Hostinger
+
+# Every push to main uploads the changed files to Hostinger's public_html over FTP.
+# Can also be run by hand from the Actions tab ("Run workflow").
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# Never run two deploys at the same time; a newer push waits for the current one.
+concurrency:
+  group: hostinger-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Get the code
+        uses: actions/checkout@v4
+
+      - name: Upload to Hostinger
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ftps
+          port: 21
+          # Folder on Hostinger, relative to where the FTP account starts.
+          # Matches "Folder to upload files" on hPanel -> Files -> FTP Accounts.
+          server-dir: public_html/
+          # Files in the repo that must not go on the live website
+          exclude: |
+            **/.git*
+            **/.git*/**
+            .github/**
+            README.md
+
+      - name: Check the live site
+        run: |
+          sleep 5
+          for path in / /about /packages/ /assets/img/logo.png; do
+            code=$(curl -s -o /dev/null -w "%{http_code}" "https://bhutantravelmentors.com$path")
+            echo "$code  $path"
+            [ "$code" = "200" ] || { echo "::error::$path returned $code"; exit 1; }
+          done
