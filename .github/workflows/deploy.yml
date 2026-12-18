@@ -17,7 +17,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Get the code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       # Stamp this deploy so the last step can prove the new upload is what the site serves
       - name: Write deploy stamp
@@ -32,8 +32,8 @@ jobs:
           protocol: ftps
           port: 21
           # Folder on Hostinger, relative to where the FTP account starts.
-          # Matches "Folder to upload files" on hPanel -> Files -> FTP Accounts.
-          server-dir: public_html/
+          # The FTP account starts in the hosting home folder, so the site lives under domains/<domain>/.
+          server-dir: domains/bhutantravelmentors.com/public_html/
           # Files in the repo that must not go on the live website
           exclude: |
             **/.git*
