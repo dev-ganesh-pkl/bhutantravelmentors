@@ -8,6 +8,11 @@ RewriteCond %{HTTPS} off [OR]
 RewriteCond %{HTTP_HOST} ^www\. [NC]
 RewriteRule ^(.*)$ https://bhutantravelmentors.com/$1 [L,R=301]
 
+# Hostinger Git deploy puts the whole repo here: hide repo-only files from visitors
+RewriteRule (^|/)\.git(/|$) - [R=404,L]
+RewriteRule (^|/)\.github(/|$) - [R=404,L]
+RewriteRule ^(README\.md|\.gitignore|\.gitattributes)$ - [R=404,L]
+
 # Clean URLs: /blog/some-post  ->  serves /blog/some-post.html (same as Netlify did)
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME} !-d
