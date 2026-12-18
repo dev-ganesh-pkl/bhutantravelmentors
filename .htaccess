@@ -1,0 +1,24 @@
+# Hostinger (LiteSpeed/Apache) config for bhutantravelmentors.com
+Options -Indexes -MultiViews
+DirectoryIndex index.html
+RewriteEngine On
+
+# Force HTTPS and the bare domain (no www)
+RewriteCond %{HTTPS} off [OR]
+RewriteCond %{HTTP_HOST} ^www\. [NC]
+RewriteRule ^(.*)$ https://bhutantravelmentors.com/$1 [L,R=301]
+
+# Clean URLs: /blog/some-post  ->  serves /blog/some-post.html (same as Netlify did)
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteCond %{DOCUMENT_ROOT}/$1.html -f
+RewriteRule ^(.+?)/?$ /$1.html [L]
+
+# Cache images for a month, pages briefly
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresByType image/jpeg "access plus 30 days"
+  ExpiresByType image/png  "access plus 30 days"
+  ExpiresByType image/webp "access plus 30 days"
+  ExpiresByType text/html  "access plus 10 minutes"
+</IfModule>

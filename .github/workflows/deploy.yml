@@ -1,0 +1,58 @@
+name: Deploy to Hostinger
+
+# Every push to main uploads the changed files to Hostinger's public_html over FTP.
+# Can also be run by hand from the Actions tab ("Run workflow").
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# Never run two deploys at the same time; a newer push waits for the current one.
+concurrency:
+  group: hostinger-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Get the code
+        uses: actions/checkout@v4
+
+      # Stamp this deploy so the last step can prove the new upload is what the site serves
+      - name: Write deploy stamp
+        run: echo "${GITHUB_SHA}" > deploy-version.txt
+
+      - name: Upload to Hostinger
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ftps
+          port: 21
+          # Folder on Hostinger, relative to where the FTP account starts.
+          # Matches "Folder to upload files" on hPanel -> Files -> FTP Accounts.
+          server-dir: public_html/
+          # Files in the repo that must not go on the live website
+          exclude: |
+            **/.git*
+            **/.git*/**
+            .github/**
+            README.md
+
+      - name: Check the live site
+        run: |
+          # The live site must serve this commit's stamp (proves files reached public_html)
+          for i in 1 2 3 4 5 6; do
+            live=$(curl -s "https://bhutantravelmentors.com/deploy-version.txt?nocache=$RANDOM" | tr -d '[:space:]')
+            [ "$live" = "$GITHUB_SHA" ] && break
+            echo "Live stamp is '$live', waiting for $GITHUB_SHA ..."; sleep 10
+          done
+          [ "$live" = "$GITHUB_SHA" ] || { echo "::error::Upload did not reach the live site (wrong folder?)"; exit 1; }
+          echo "Live site is serving commit $GITHUB_SHA"
+          for path in / /about /packages/ /assets/img/logo.png; do
+            code=$(curl -s -o /dev/null -w "%{http_code}" "https://bhutantravelmentors.com$path")
+            echo "$code  $path"
+            [ "$code" = "200" ] || { echo "::error::$path returned $code"; exit 1; }
+          done
