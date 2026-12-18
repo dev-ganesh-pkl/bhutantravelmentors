@@ -19,6 +19,10 @@ jobs:
       - name: Get the code
         uses: actions/checkout@v4
 
+      # Stamp this deploy so the last step can prove the new upload is what the site serves
+      - name: Write deploy stamp
+        run: echo "${GITHUB_SHA}" > deploy-version.txt
+
       - name: Upload to Hostinger
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
         with:
@@ -39,7 +43,14 @@ jobs:
 
       - name: Check the live site
         run: |
-          sleep 5
+          # The live site must serve this commit's stamp (proves files reached public_html)
+          for i in 1 2 3 4 5 6; do
+            live=$(curl -s "https://bhutantravelmentors.com/deploy-version.txt?nocache=$RANDOM" | tr -d '[:space:]')
+            [ "$live" = "$GITHUB_SHA" ] && break
+            echo "Live stamp is '$live', waiting for $GITHUB_SHA ..."; sleep 10
+          done
+          [ "$live" = "$GITHUB_SHA" ] || { echo "::error::Upload did not reach the live site (wrong folder?)"; exit 1; }
+          echo "Live site is serving commit $GITHUB_SHA"
           for path in / /about /packages/ /assets/img/logo.png; do
             code=$(curl -s -o /dev/null -w "%{http_code}" "https://bhutantravelmentors.com$path")
             echo "$code  $path"
