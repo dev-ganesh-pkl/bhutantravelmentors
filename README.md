@@ -9,10 +9,9 @@ Static website for https://bhutantravelmentors.com, set up to be hosted on **Hos
 
 ## Deploying
 
-Pushing to `main` deploys automatically (`.github/workflows/deploy.yml`): GitHub Actions uploads the
-changed files to Hostinger's `public_html` over FTP, then checks the live site loads.
+Hostinger's built-in Git deployment (hPanel → website → Advanced → GIT) pulls this repo into
+`public_html`. A GitHub webhook triggers it, so every push or merge to `main` goes live within seconds.
 
 - Work on a branch, open a pull request, and merge it into `main` to publish.
-- Watch a deploy, or re-run one, in the repo's **Actions** tab ("Run workflow" deploys by hand).
-- Needs three repository secrets (Settings → Secrets and variables → Actions):
-  `FTP_SERVER`, `FTP_USERNAME`, `FTP_PASSWORD`, from hPanel → Files → FTP Accounts.
+- If a change does not show up, open hPanel → Advanced → GIT and click **Deploy** by hand.
+- `.htaccess` hides `.git`, `.github` and `README.md` from visitors, since the whole repo is deployed.
