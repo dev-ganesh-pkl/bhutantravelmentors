@@ -13,7 +13,19 @@ RewriteRule (^|/)\.git(/|$) - [R=404,L]
 RewriteRule (^|/)\.github(/|$) - [R=404,L]
 RewriteRule ^(README\.md|\.gitignore|\.gitattributes)$ - [R=404,L]
 
-# Clean URLs: /blog/some-post  ->  serves /blog/some-post.html (same as Netlify did)
+# One URL per page (SEO): permanently redirect old .html addresses to the clean ones.
+# THE_REQUEST is what the visitor typed, so the internal rewrite below cannot loop.
+#   /index.html -> /      /blog/index.html -> /blog/      /blog/x.html -> /blog/x
+RewriteCond %{THE_REQUEST} \s/+(.*/)?index\.html[\s?] [NC]
+RewriteRule ^ /%1 [R=301,L]
+RewriteCond %{THE_REQUEST} \s/+(.+)\.html[\s?] [NC]
+RewriteRule ^ /%1 [R=301,L]
+# /about/ -> /about (trailing slash on a page that is not a folder)
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteCond %{DOCUMENT_ROOT}/$1.html -f
+RewriteRule ^(.+)/$ /$1 [R=301,L]
+
+# Clean URLs: /blog/some-post  ->  serves /blog/some-post.html
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME} !-d
 RewriteCond %{DOCUMENT_ROOT}/$1.html -f

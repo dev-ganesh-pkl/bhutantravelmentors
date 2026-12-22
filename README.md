@@ -15,3 +15,10 @@ Hostinger's built-in Git deployment (hPanel → website → Advanced → GIT) pu
 - Work on a branch, open a pull request, and merge it into `main` to publish.
 - If a change does not show up, open hPanel → Advanced → GIT and click **Deploy** by hand.
 - `.htaccess` hides `.git`, `.github` and `README.md` from visitors, since the whole repo is deployed.
+
+## URLs (SEO)
+
+Every page has one address, without `.html`: `/about`, `/blog/`, `/blog/<slug>`, `/packages/<slug>`.
+Canonical tags, `og:url`, structured data, `sitemap.xml`, `llms.txt` and internal links all use that form,
+and `.htaccess` 301-redirects old `.html` addresses (and `/page/` with a trailing slash) to it.
+Keep new pages and links in the same form.
